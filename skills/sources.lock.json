@@ -37,10 +37,6 @@
       "commit": "019ab7c199154f4509b55f12d84a4f5b578dc606",
       "hash": "7ad4c1fa60435ba106af1b82d9f76f3440b34789c77697f0dbb20fbfa6bdc7f0"
     },
-    "bro": {
-      "commit": "8603380821fee6a77c82639f364ce8fe4f5a92be",
-      "hash": "00155301f292ec9421cc918bbc3bae60306b21a2719a4a52505d08f2f5c7a878"
-    },
     "build-gpui-apps": {
       "commit": "07d8ada0d9cc14baa814525e29fabc4682c7c370",
       "hash": "f731bcc459d2f5090a56f0dab123440298ae475cf337721b11499dfc0f7f8e3c"
