@@ -25,10 +25,8 @@ glance whose work is in here:
 skills/
   advisor/                  # authored here, stays flat
   plan/
-  mattpocock/               # vendored, grouped by publisher
-    tdd/
-    grilling/
-  anthropics/frontend-design/
+  anthropics/               # vendored, grouped by publisher
+    frontend-design/
   jakubkrehel/better-ui/
 ```
 

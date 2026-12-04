@@ -5,10 +5,6 @@
       "commit": "372ac5ce20fab885dbf45ee0c9d510ec8c3b6fdb",
       "hash": "2c527134befef9e299201c187a2e21cb663952249bb7c1a6add9cb0403394397"
     },
-    "ask-matt": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "030bec8ae2f9df660fcd82a89a87f62154a0e2fb6b703a70684cf84cdea19d5b"
-    },
     "ast-grep": {
       "commit": "f2175aff21f20cfb8e2db30c28febeb3a2d42b61",
       "hash": "bb22f10fc72e1ede78bf8808e99aa1f1e89291f61827f607dd5b56b5c1fb8b60"
@@ -49,21 +45,9 @@
       "commit": "07d8ada0d9cc14baa814525e29fabc4682c7c370",
       "hash": "f731bcc459d2f5090a56f0dab123440298ae475cf337721b11499dfc0f7f8e3c"
     },
-    "codebase-design": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "b786b89020e0f9cf982e318b1904687be73e9f27272c34d55cf038e446a5507f"
-    },
     "data-oriented-design": {
       "commit": "00e466a1b48d6a2ea6e181745ff3b49dcc1a4130",
       "hash": "ccce87f8099e1ee49a3b3bcb115230ec588c84cb4210d28f0c545ca61a7e144e"
-    },
-    "diagnosing-bugs": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "d6ac5fe8cbcec262ed28f176a2624b61a760ce954a80abcbc543074b694e33c7"
-    },
-    "domain-modeling": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "4e75100d35fa465a0820ea9e7ccb871604c79983e6b7251485210a630d62ebcd"
     },
     "find-docs": {
       "commit": "b5e81de845092694ba1bfc5af15400f319c89b6d",
@@ -73,22 +57,6 @@
       "commit": "dbd4588f9e1033efb41dad4bef2f7947c8993d44",
       "hash": "e10ceec0065f232598720d92a51d813c48ccfb59b4078f60fdf2686834ab51b6"
     },
-    "grill-me": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "6f1b5ae082b61dac3120a8d3f5c4b7d614dac0fbd2917096ab1a3c7c421827d5"
-    },
-    "grill-with-docs": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "206f98edf39b1c1fa1cb9d65c109d3279898499ffeace5f8a8d2b65654576b87"
-    },
-    "grilling": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "32e2ecd1c0b84fe47486b80e924e5f32a25727bb2e120317408e5bd63e4ab4eb"
-    },
-    "handoff": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "03a2e2fb16c32c9d4a2f31419dcd66c12d443ae2d9791d38a9c823dd0ea6f5e1"
-    },
     "herdr": {
       "commit": "5608de0608918aba2f9d501e7793b984a0ca9cfa",
       "hash": "56904373d9d990422d6228ccca40e2a1d7689ee9b172036076be396c0a1404f7"
@@ -97,17 +65,9 @@
       "commit": "c0615c9ad6b02cf0ca78294dda11dfeb105137cb",
       "hash": "22938c91fff3f2dd05916f694c6a45e54389efe1acda347d71428fae8f5708c0"
     },
-    "implement": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "35757feb9c785f4df540d4002dcfe9dd12590ca1c438e8736d72a6b97a66e3b3"
-    },
     "improve": {
       "commit": "cac56e1ebd3c279aa9153616cfeac7b174ab90f9",
       "hash": "97148d7505e652e60ceeb0b360bb8358168beb179974ca806111af73d3f05e45"
-    },
-    "improve-codebase-architecture": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "0832f375f8ae77a69f23b0f21c56c3567e324af7d61abf70fa7f2e8fa334130e"
     },
     "lintlang": {
       "commit": "5e5fefbce78337a3b38e5de9f7ecb403027e7d3f",
@@ -117,33 +77,9 @@
       "commit": "5d3b76b5c986693b30753828b404aa66ba34c31a",
       "hash": "706fc9c49a309fa187f13b31ac879e97e95880da2372c3774eb0fe7f5abb657f"
     },
-    "prototype": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "3085d36e7698b69379e876921e323354c8473f1bce6efa848fc028c079c15adf"
-    },
-    "research": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "380805718e4873486cb283b874d8ed4a0b6901ff0eae2434058408944c376ec5"
-    },
-    "resolving-merge-conflicts": {
-      "commit": "3cca18b368ae95cdbdebbff572ccafa662551015",
-      "hash": "534b0d7238f451653995aaca9c4e0cd9843fb442847032025c0c526cba661367"
-    },
-    "setup-matt-pocock-skills": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "d8fde2f07eb96cd598e853da33211180ca699fd99b14118b81d71ccafb58a8fc"
-    },
     "show-me": {
       "commit": "653b6411c1f70c275a18e37673b042ff99f67ceb",
       "hash": "a987f780536ea6822a93943821ec66f7f22d132ae7e89db970f965204a7be425"
-    },
-    "tdd": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "861599b2e6099a13a59d8983cec347269f131bf1c78c5e4bf9599fe3b33bec80"
-    },
-    "teach": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "0d5725c4b11ed14be9dfd9614a2530b344896ef9ea0dadbe8b0cb274272d29fa"
     },
     "test-audit": {
       "commit": "f2fccfab05f36f400a671026d95263db790affd2",
@@ -152,18 +88,6 @@
     "tmux": {
       "commit": "0865c849befd2021490679f96a8dee58c84ac857",
       "hash": "d6712766644d146a59e9b8bbd4c5d79aaff937600e29d175131dd7ec3771d481"
-    },
-    "to-spec": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "8aabde82fa981bb8c1da2e563d9fff54750312055fa1d0f7079ae07c47b5f791"
-    },
-    "to-tickets": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "b0e7629d45c2a1bbdbfe0525efbd04e1019157e98dca0d029269d87b2457fe24"
-    },
-    "triage": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "56bc7f6f3d0acf566038083789d44ce1e83570a39c1b0e7a3b2ceb40a828d9c5"
     },
     "tufte": {
       "commit": "a145acf0c158f822d70ccdc2590164abb83b39cb",
@@ -176,14 +100,6 @@
     "untangle-codebase": {
       "commit": "f3cf47774975a7d9fca45730babf4ff7ad765ada",
       "hash": "78a7763d5fd53087630a3b24e005972d66454de38aab71cdd74e89da85edb318"
-    },
-    "wayfinder": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "f7af9d1c86fba6b15330639948f0391af0e68689828cf450cd93c6a0af1522a6"
-    },
-    "writing-for-agents": {
-      "commit": "5beb35b040e3de97e54fa9e386d7e42d15c295c2",
-      "hash": "8e1caf998cea615240466fd195c319d2db7ee0cc69378ee3c1908f354e435b58"
     }
   }
 }
