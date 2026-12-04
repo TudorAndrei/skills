@@ -14,9 +14,10 @@ HK_MISE = 1
 postinstall = "hk install --mise"
 
 [tasks.sync]
-description = "Install everything in skills/ globally into ~/.agents/skills, plus the Claude Code link"
+description = "Install skills/ globally into ~/.agents/skills plus the Claude Code link, and agy-skills/ into Antigravity CLI only"
 run = [
-  "skills add . --global --skill '*' --agent universal --agent claude-code --yes --full-depth",
+  "skills add ./skills --global --skill '*' --agent universal --agent claude-code --yes --full-depth",
+  "skills add ./agy-skills --global --skill '*' --agent antigravity-cli --yes --full-depth",
   "./scripts/install-skill-tools.sh --check",
 ]
 

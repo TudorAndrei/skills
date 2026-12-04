@@ -11,11 +11,12 @@ npx skills add TudorAndrei/skills
 
 ## Layout & scope
 
-| Location                     | Scope                                    | Holds                                       | Synced by           |
-| ---------------------------- | ---------------------------------------- | ------------------------------------------- | ------------------- |
-| `skills/<name>/`             | **global** (every project on my machine) | skills I author here                        | `mise run sync`     |
-| `skills/<publisher>/<name>/` | **global**                               | vendored snapshots, grouped by who wrote it | `mise run sync`     |
-| `.agents/skills/<name>/`     | **project-only** (this repo)             | skills used only while working in this repo | not synced globally |
+| Location                     | Scope                                    | Holds                                           | Synced by           |
+| ---------------------------- | ---------------------------------------- | ----------------------------------------------- | ------------------- |
+| `skills/<name>/`             | **global** (every project on my machine) | skills I author here                            | `mise run sync`     |
+| `skills/<publisher>/<name>/` | **global**                               | vendored snapshots, grouped by who wrote it     | `mise run sync`     |
+| `agy-skills/<name>/`         | **global, Antigravity CLI only**         | skills only for `agy` (~/.gemini/config/skills) | `mise run sync`     |
+| `.agents/skills/<name>/`     | **project-only** (this repo)             | skills used only while working in this repo     | not synced globally |
 
 Vendored skills sit under their publisher, so a directory listing shows at a
 glance whose work is in here:
@@ -108,7 +109,7 @@ mise run relock [name...]           # keep pinned commits; refresh hashes after 
 mise run restore [name...]          # re-fetch at pinned commits, discarding local edits
 mise run verify                     # offline: manifest, lock, hashes, locations, licenses
 mise run hk-excludes                # regenerate hk-vendored.pkl
-mise run sync                       # install every skill globally (~/.agents/skills + Claude Code)
+mise run sync                       # install every skill globally (~/.agents/skills + Claude Code; agy-skills/ to agy only)
 mise run install-skill-tools        # install declared skill CLIs through the global mise config
 mise run update-project             # refresh .agents/skills via the skills CLI
 
