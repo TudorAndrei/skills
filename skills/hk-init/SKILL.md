@@ -150,17 +150,22 @@ Verify each tool resolves before writing it into `hk.pkl`: `mise x -- <tool> --v
 
 ### 7. Install the hooks and run the checks
 
-Choose the install scope from the git version (`git --version`):
+hk is managed per project: each repo pins it in its own `mise.toml`, and there is no global hk. Install the hooks in the repo only:
 
-- **Git 2.54 or later — global install (recommended by hk).** `hk install --global --mise` installs the hooks one time per machine in `~/.gitconfig`. In a repository without hk config, the hook does nothing. This changes the user's global git config, so ask before you run it. If a global hk install already exists, `hk install` in the repo skips the local install. That is correct — do not force a local install.
-- **Older git, or the user wants repo-scoped hooks.** Run `hk install --mise`. For teammates, add this to `mise.toml` so `mise install` also installs the hooks:
+```sh
+hk install --mise
+```
 
-  ```toml
-  [hooks]
-  postinstall = "hk install --mise"
-  ```
+For teammates, add this to `mise.toml` so `mise install` also installs the hooks:
 
-  A repo-scoped install needs `mise` on git's runtime `PATH`.
+```toml
+[hooks]
+postinstall = "hk install --mise"
+```
+
+The hooks call `mise x -- hk`, so they use the repo's hk version and need `mise` on git's runtime `PATH`.
+
+Do not run `hk install --global` and do not add hk to the global mise config. A global install writes the hooks to `~/.gitconfig` for every repository and needs an hk outside the project. If `hk install` says a global install already exists and skips the local one, tell the user, and remove the global install only if they agree (`hk uninstall --global`).
 
 Then run the checks:
 
@@ -175,4 +180,4 @@ hk check --all      # run every linter across the whole repo
 
 ### 8. Report
 
-Summarize for the user: which builtins were selected and why, which tools were added to `mise.toml`, which install scope you used, and the result of `hk check --all`. Tell them what teammates must do: with a global install, each teammate runs `hk install --global --mise` one time on their machine. With the `postinstall` hook, `mise install` is sufficient.
+Summarize for the user: which builtins were selected and why, which tools were added to `mise.toml`, and the result of `hk check --all`. Tell them what teammates must do: with the `postinstall` hook, `mise install` installs hk and the hooks.
