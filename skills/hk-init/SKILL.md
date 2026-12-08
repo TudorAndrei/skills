@@ -16,7 +16,7 @@ Follow these steps in order. Do not skip the codebase analysis — the value of 
 - Confirm the directory is a git repository (`git rev-parse --git-dir`). If not, ask before running `git init`.
 - Confirm `mise` is installed (`mise --version`). If not, stop and tell the user to install it first.
 - If an `hk.pkl` already exists, ask the user whether to regenerate or extend it.
-- This skill targets **hk 2.x**. If the repo has v1 config — `hk.toml`/`hk.yaml`/`hk.json`, a project `.hkrc.pkl`, `UserConfig.pkl`, package URLs at `v1.*`, or builtin variants like `gitleaks_staged` — treat the task as a migration. See "Migrating from hk 1.x" at the end of `references/pipeline.md`.
+- This skill targets **hk 2.15 or later** (validated with 2.16.0). If the installed hk is older, upgrade it first (`mise latest hk`). If the repo has v1 config — `hk.toml`/`hk.yaml`/`hk.json`, a project `.hkrc.pkl`, `UserConfig.pkl`, package URLs at `v1.*`, or builtin variants like `gitleaks_staged` — treat the task as a migration. See "Migrating from hk 1.x" at the end of `references/pipeline.md`.
 
 ### 2. Add hk to mise.toml
 
@@ -51,13 +51,13 @@ The short version of the defaults:
 | JS/TS      | `ox_lint` + `oxfmt`          | `eslint` + `prettier`               |
 | Python     | `ruff` + `ruff_format`, `ty` | `black`, `flake8`, `isort`, `mypy`  |
 | Markdown   | `rumdl` + `rumdl_format`     | `markdown_lint`                     |
-| YAML       | `ryl`                        | `yamllint`                          |
+| YAML       | `ryl` + `ryl_format`         | `yamllint`, `yamlfmt`               |
 | TOML       | `tombi` + `tombi_format`     | `taplo`                             |
 | Go         | `golangci_lint`, `go_fumpt`  | `go_fmt` + `go_vet` + `staticcheck` |
 | Spelling   | `typos`                      | codespell / cspell                  |
-| GH Actions | `jactionlint` 2.2.0          | `actionlint` + `zizmor`             |
+| GH Actions | `jactionlint`                | `actionlint` + `zizmor`             |
 
-Plus, always: `check_conventional_commit` (commit-msg), `check_merge_conflict`, `trailing_whitespace`, `newlines`, `check_added_large_files`, `gitleaks`, `detect_private_key`.
+Plus, always: `check_conventional_commit` (commit-msg), `check_merge_conflict`, `trailing_whitespace`, `newlines`, `check_added_large_files`, `gitleaks`, `detect_private_key`, `hk_validate`.
 
 Two rules that decide most of the hard cases:
 
@@ -72,11 +72,11 @@ hk runs every step in a hook in parallel, coordinated by per-file read/write loc
 
 **Read `references/pipeline.md` for the tier model, the two ordering primitives, and a complete validated `hk.pkl` to copy from.** The pipeline in five tiers:
 
-1. **Gatekeepers** — never mutate: `check_merge_conflict`, `check_added_large_files`, `gitleaks`. No ordering.
-2. **Content fixers** — change what the code says: `ruff`, `ox_lint`, `rumdl`, `typos`, `jactionlint`.
-3. **Formatters** — change only how it looks: `ruff_format`, `oxfmt`, `rumdl_format`, `tombi_format`, `shfmt`. Each `depends` on the tier-2 step sharing its glob.
+1. **Gatekeepers** — never mutate: `check_merge_conflict`, `check_added_large_files`, `gitleaks`, `hk_validate`. No ordering.
+2. **Content fixers** — change what the code says: `ruff`, `ox_lint`, `rumdl`, `ryl`, `typos`, `jactionlint`.
+3. **Formatters** — change only how it looks: `ruff_format`, `oxfmt`, `rumdl_format`, `ryl_format`, `tombi_format`, `shfmt`. Each `depends` on the tier-2 step sharing its glob.
 4. **Whole-repo hygiene** — `trailing_whitespace`, `newlines`. Their globs overlap everything, so they go last, inside one `Group` barrier.
-5. **Validators** — read-only, must see the final bytes: `tsc`, `ty`, `cargo_clippy`, `shellcheck`, `knip`.
+5. **Validators** — read-only, must see the final bytes: `tsc`, `ty`, `cargo_clippy`, `shellcheck`, `knip`. Put them in their own `Group`: top-level steps after a `Group` run in parallel with it.
 
 Formatting is deliberately _after_ lint-fixing, not before. The goal is the same one behind "format first" — never lint a file that's about to be reformatted — but lint autofixers emit unformatted code (`ruff check --fix` removes an import and leaves a blank line; `oxlint --fix` rewrites an expression without re-wrapping). Formatting last is what makes the run's output format-stable; formatting first would commit unformatted code and reformat it on the next run forever. It's also why Astral documents `ruff check --fix` → `ruff format`, and why hk's own bundled example puts `prettier` behind `depends = List("eslint")`. In check-only runs nothing mutates, so the order affects only which failure prints first.
 
@@ -84,7 +84,7 @@ Use `depends = List("<step-key>")` to order two steps that share a glob — it c
 
 ### 5. Write hk.pkl
 
-Run `hk init --mise` to scaffold, or write `hk.pkl` directly, using the reference pipeline as the skeleton and dropping the tiers that don't apply. Pin the version in the package URLs to the installed hk version (`hk --version`).
+Run `hk init --mise` to scaffold, or write `hk.pkl` directly, using the reference pipeline as the skeleton and dropping the tiers that don't apply. Import hk's modules with `hk:` URIs. hk serves them from its own binary, so the config needs no version bump when hk is upgraded. Use `package://github.com/jdx/hk/releases/download/vX.Y.Z/hk@X.Y.Z#/Config.pkl` URLs, pinned to `hk --version`, only when the team uses pkl-lsp 0.9.0 or earlier or evaluates the file with plain `pkl`.
 
 In hk 2, a top-level `steps` block creates the `check`, `fix`, and `pre-commit` hooks for you, with these defaults:
 
@@ -95,8 +95,8 @@ In hk 2, a top-level `steps` block creates the `check`, `fix`, and `pre-commit` 
 Only hooks that need something different are written under `hooks`:
 
 ```pkl
-amends "package://github.com/jdx/hk/releases/download/vX.Y.Z/hk@X.Y.Z#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/vX.Y.Z/hk@X.Y.Z#/Builtins.pkl"
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
 
 steps {
     ["gitleaks"] = Builtins.gitleaks                                    // tier 1
@@ -109,7 +109,11 @@ steps {
             ["newlines"] = Builtins.newlines
         }
     }
-    ["ty"] = Builtins.ty                                                // tier 5
+    ["validate"] = new Group {                                          // tier 5
+        steps {
+            ["ty"] = Builtins.ty
+        }
+    }
 }
 
 hooks {
@@ -126,11 +130,19 @@ hooks {
 - Customize a builtin by amending it, e.g. `["oxfmt"] = (Builtins.oxfmt) { glob = List("**/*.ts", "**/*.tsx") }`. Builtin variants are now typed options on the primary builtin: `(Builtins.gitleaks) { scan = "staged" }`, `(Builtins.knip) { strict = true }`, `(Builtins.pinact) { version = "3" }`.
 - Set `enabled = false` on a hook to skip it and leave it out of `hk install`.
 
-Verify the ordering came out as intended: `hk fix --all -v` prints the resulting barriers as `running group: 0…N`.
+Optional settings to offer when they fit the repo:
+
+- `(Builtins.check_conventional_commit) { allowed_scopes = List("api", "cli") }` limits commit scopes. Offer it when the history already uses a fixed set of scopes.
+- `cache = true` on a slow read-only step (`tsc`, `cargo_clippy`, `osv_scanner`) skips it when its files have not changed since it last passed.
+- `recheck_after_fix = true` (top level) runs a check again when a later fixer changes its files.
+- `timeout = "2m"` on a hook fails the hook when it runs too long.
+- In `pre-push`, `(Builtins.gitleaks) { scan = "commits" }` scans every pushed commit. `references/pipeline.md` shows how to override one step in a spread.
+
+Run `hk validate`, then verify the ordering without running anything: `hk fix --all --plan` prints each parallel group and the steps in it.
 
 ### 6. Add the linter tools to mise.toml
 
-For every selected builtin that needs an external tool, add it to `[tools]` in `mise.toml`, then run `mise install`. The exact install lines — including which tools need a `cargo:`/`npm:` backend because they aren't in the mise registry — are in `references/modern-builtins.md` under "mise install lines".
+If you scaffolded with `hk init --mise`, it already added each detected builtin's tool to `mise.toml` at `latest`; compare that list with your final `hk.pkl`. Otherwise, for every selected builtin that needs an external tool, add it to `[tools]` in `mise.toml`, then run `mise install`. The exact install lines — including which tools need a `cargo:`/`npm:` backend because they aren't in the mise registry — are in `references/modern-builtins.md` under "mise install lines".
 
 Skip tools already provided by the project (e.g. eslint/prettier in `package.json` devDependencies — hk will find them via the project's node_modules when run through mise).
 
@@ -159,6 +171,7 @@ hk check --all      # run every linter across the whole repo
 - If `hk check --all` reports fixable issues, run `hk fix --all`, show the user the diff, and re-run `hk check --all`. `hk fix` does not stage in hk 2, so the fixes stay as unstaged changes.
 - If a specific linter fails due to missing project config or an unfixable pre-existing issue, report it; offer to either fix the findings or narrow/remove that step rather than leaving a hook that blocks every commit.
 - Test the commit-msg hook without committing: `echo "bad message" | hk util check-conventional-commit /dev/stdin` should fail, `feat: example` should pass.
+- For agent harnesses and CI, `HK_QUIET=1` (or `git config --local hk.quiet true`) makes passing hooks print nothing. Failing steps still print their diagnostics.
 
 ### 8. Report
 

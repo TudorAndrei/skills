@@ -13,13 +13,13 @@ file.** Everything else can run in parallel.
 That yields five tiers. Only tiers 2→4 need explicit ordering; tier 1 and tier 5 fall out
 of it.
 
-| Tier | What                                         | Examples                                                                                                             | Ordering                                             |
-| ---- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| 1    | Gatekeepers — never mutate                   | `check_merge_conflict`, `check_added_large_files`, `gitleaks`, `detect_private_key`, `hadolint`, `dclint`, `lychee`  | none — let them run in parallel                      |
-| 2    | Content fixers — change what the code _says_ | `ruff`, `ox_lint`, `rumdl`, `typos`, `shellharden`, `pinact`, `jactionlint`, `golangci_lint --fix`                   | before tier 3 on the same files                      |
-| 3    | Formatters — change only how it _looks_      | `ruff_format`, `oxfmt`, `rumdl_format`, `tombi_format`, `ryl`, `yamlfmt`, `shfmt`, `cargo_fmt`, `go_fumpt`, `stylua` | `depends` on the tier-2 step that shares its glob    |
-| 4    | Whole-repo hygiene                           | `trailing_whitespace`, `newlines`, `mixed_line_ending`, `byte_order_marker`                                          | after all of tier 3 — their globs overlap everything |
-| 5    | Validators — read-only, need final bytes     | `tsc`, `ty`, `mypy`, `cargo_clippy`, `cargo_check`, `shellcheck`, `selene`, `tombi`, `knip`, `sherif`, `vacuum`      | after tier 4                                         |
+| Tier | What                                         | Examples                                                                                                                                                        | Ordering                                             |
+| ---- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| 1    | Gatekeepers — never mutate                   | `check_merge_conflict`, `check_added_large_files`, `gitleaks`, `trufflehog`, `detect_private_key`, `osv_scanner`, `hk_validate`, `hadolint`, `dclint`, `lychee` | none — let them run in parallel                      |
+| 2    | Content fixers — change what the code _says_ | `ruff`, `ox_lint`, `rumdl`, `ryl`, `typos`, `shellharden`, `pinact`, `gh_actions_lock`, `jactionlint`, `golangci_lint --fix`                                    | before tier 3 on the same files                      |
+| 3    | Formatters — change only how it _looks_      | `ruff_format`, `oxfmt`, `rumdl_format`, `tombi_format`, `ryl_format`, `yamlfmt`, `shfmt`, `cargo_fmt`, `go_fumpt`, `stylua`                                     | `depends` on the tier-2 step that shares its glob    |
+| 4    | Whole-repo hygiene                           | `trailing_whitespace`, `newlines`, `mixed_line_ending`, `byte_order_marker`                                                                                     | after all of tier 3 — their globs overlap everything |
+| 5    | Validators — read-only, need final bytes     | `tsc`, `ty`, `pyrefly`, `zuban`, `mypy`, `cargo_clippy`, `cargo_check`, `shellcheck`, `selene`, `tombi`, `knip`, `sherif`, `vacuum`                             | after tier 4                                         |
 
 ## Why formatters run _after_ lint-fixers, not before
 
@@ -51,36 +51,34 @@ affect the result at all. It only affects which failure you read first. Set
 | `exclusive = true`  | A step whose glob overlaps _everything_ (`typos`, `trailing_whitespace`) | a full barrier: nothing else runs alongside it |
 
 A `Group` is the same barrier as `exclusive`, but lets several steps share it and run in
-parallel with each other. Use it for the tier-4 hygiene pair.
+parallel with each other. Use one for the tier-4 hygiene pair and one for the tier-5
+validators. A `Group` does not end its parallel group: steps defined after it at the top
+level join it. Without their own `Group`, the validators run beside the hygiene steps
+and can read bytes that are about to change.
 
 Prefer `depends`. Reach for a barrier only when a step's glob is genuinely repo-wide —
 otherwise you serialize the whole hook for no reason.
 
 ## Reference pipeline
 
-This example uses hk 2.5.0. Run `hk validate` and `hk fix --all -v` to check
-the config and its group sequence in the target repository.
+This example was validated with hk 2.16.0. Run `hk validate` and `hk fix --all -v` to
+check the config and its group sequence in the target repository.
 
 ```pkl
-amends "package://github.com/jdx/hk/releases/download/v2.5.0/hk@2.5.0#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.5.0/hk@2.5.0#/Builtins.pkl"
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
 
 steps {
     // ── tier 1: gatekeepers. Never mutate, no ordering needed. ──
     ["check-merge-conflict"] = Builtins.check_merge_conflict
     ["check-added-large-files"] = Builtins.check_added_large_files
     ["gitleaks"] = Builtins.gitleaks
+    ["hk-validate"] = Builtins.hk_validate
 
     // ── tier 2: content fixers. `typos` is repo-wide, so it takes the barrier. ──
     ["typos"] = (Builtins.typos) { exclusive = true }
-    ["jactionlint"] = new Step {
-        glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml",
-                    ".github/actions/**/action.yml", ".github/actions/**/action.yaml",
-                    ".github/dependabot.yml", ".github/dependabot.yaml")
-        check = "jactionlint --format gcc {{files}}"
-        fix = "jactionlint --fix {{files}}"
-        batch = true
-    }
+    ["jactionlint"] = Builtins.jactionlint
+    ["ryl"] = Builtins.ryl
     ["oxlint"] = Builtins.ox_lint
     ["ruff"] = Builtins.ruff
     ["rumdl"] = Builtins.rumdl
@@ -95,6 +93,8 @@ steps {
     ["ruff-format"] = (Builtins.ruff_format) { depends = List("ruff") }
     ["rumdl-format"] = (Builtins.rumdl_format) { depends = List("rumdl") }
     ["tombi-format"] = Builtins.tombi_format
+    // YAML formatter after both YAML fixers. Overlapping globs are enough for `depends`.
+    ["ryl-format"] = (Builtins.ryl_format) { depends = List("ryl", "jactionlint") }
 
     // ── tier 4: whole-repo hygiene. One barrier, both steps inside it. ──
     ["hygiene"] = new Group {
@@ -104,10 +104,14 @@ steps {
         }
     }
 
-    // ── tier 5: validators. Defined after the barrier, so they see final bytes. ──
-    ["tsc"] = Builtins.tsc
-    ["ty"] = Builtins.ty
-    ["tombi"] = Builtins.tombi
+    // ── tier 5: validators. Their own Group, so they start after hygiene ends. ──
+    ["validate"] = new Group {
+        steps {
+            ["tsc"] = Builtins.tsc
+            ["ty"] = Builtins.ty
+            ["tombi"] = Builtins.tombi
+        }
+    }
 }
 
 hooks {
@@ -118,7 +122,12 @@ hooks {
     }
     ["pre-push"] {
         // check only — no implicit pre-push in hk 2, so spread the shared steps
-        steps { ...module.steps }
+        steps {
+            // a spread cannot be followed by the same key, so filter it out first
+            ...module.steps.toMap().filter((key, _) -> key != "gitleaks")
+            // scan every commit in the push, not only the pushed files
+            ["gitleaks"] = (Builtins.gitleaks) { scan = "commits" }
+        }
     }
 }
 ```
@@ -128,9 +137,11 @@ are not written out. `pre-commit` fixes, stages, and stashes; `fix` fixes withou
 staging; `check` only checks. Only `commit-msg` (different steps) and `pre-push` (no
 implicit hook in hk 2) need a `hooks` entry.
 
-`hk fix --all -v` on that config prints the resulting barriers as `running group: 0…3`:
-typos alone, then the lint/format tier, then hygiene, then validators. Use that output to
-verify the ordering came out as intended after any edit.
+`hk fix --all --plan` on that config prints five groups without running anything:
+the gatekeepers, `typos` alone, the lint/format tier, hygiene, then validators.
+`hk run pre-push --from-ref HEAD~1 --to-ref HEAD --plan` does the same for `pre-push`.
+Use that output to verify the ordering after any edit. `hk fix --all -v` prints the same
+barriers as `running group: 0…4` during a real run.
 
 ## Ordering pitfalls
 
@@ -141,6 +152,9 @@ verify the ordering came out as intended after any edit.
 - **A barrier splits everything after it.** Every step defined below an `exclusive = true`
   step lands in a later group, even ones you meant to run early. Define tier 1 above the
   first barrier.
+- **A `Group` is not a fence for what follows it.** Top-level steps defined after a
+  `Group` run in parallel with that `Group`'s steps. To make a step wait for a `Group`,
+  put it in the next `Group` or give it a `depends`.
 - **`check_first` (default `true`) is already an optimization**, not an ordering tool: hk
   runs the check with read locks and only escalates to the fix with write locks if it
   fails. Leave it on.
@@ -148,6 +162,12 @@ verify the ordering came out as intended after any edit.
   (`tsc`, `mypy` on a whole project) — never on a step that writes files.
 - **`batch = true`** parallelizes a single-threaded linter across file chunks. Safe with
   formatters and worth setting on the slow ones; irrelevant to ordering.
+- **`recheck_after_fix = true`** (top level in `hk.pkl`, or `HK_RECHECK_AFTER_FIX=1`) runs
+  a check again when a later fixer changes its files. It is a safety net for a missing
+  `depends`, not a replacement for one: correct ordering avoids the second run.
+- **`cache = true`** on a slow read-only step (`tsc`, `cargo_clippy`, `osv_scanner`) skips
+  the check when its input files have not changed since it last passed. It does not
+  change the order.
 
 ## Migrating from hk 1.x
 
@@ -172,5 +192,6 @@ input. Full guide: <https://hk.jdx.dev/migration-v2>.
 | `HK_PKL_BACKEND=pkl`, `pkl` in `mise.toml` for hk            | remove; hk uses its bundled evaluator                           |
 
 A `stage` list on a step is now only a path filter. It does not turn on staging by
-itself. After the migration, bump the package URLs to the installed version and run
+itself. After the migration, replace the package URLs with `hk:/Config.pkl` and
+`hk:/Builtins.pkl` (hk 2.15.0 or later), or bump them to the installed version, and run
 `hk validate`.
