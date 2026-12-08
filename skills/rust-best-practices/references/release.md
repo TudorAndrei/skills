@@ -18,15 +18,12 @@ ignore_merge_commits = true
 
 # Changes made by these commands go into the version commit.
 pre_bump_hooks = [
-    "cargo set-version {{version}}",
-    "cargo clippy --all-targets --all-features",
-    "cargo test",
+  "cargo set-version {{version}}",
+  "cargo clippy --all-targets --all-features",
+  "cargo test",
 ]
 
-post_bump_hooks = [
-    "git push",
-    "git push origin --tags",
-]
+post_bump_hooks = ["git push", "git push origin --tags"]
 
 [commit_types]
 chore = { omit_from_changelog = true }
