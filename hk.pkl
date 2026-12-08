@@ -10,7 +10,10 @@ local unformattable = vendored.globs + List("vendor-overlays/**/*.patch", "skill
 
 steps {
     ["check-merge-conflict"] = Builtins.check_merge_conflict
-    ["check-added-large-files"] = Builtins.check_added_large_files
+    ["check-added-large-files"] = (Builtins.check_added_large_files) {
+        // Vendored snapshots keep upstream's assets byte for byte.
+        exclude = vendored.globs
+    }
     ["trailing-whitespace"] = (Builtins.trailing_whitespace) {
         exclude = unformattable
     }
