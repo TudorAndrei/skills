@@ -1,5 +1,5 @@
-amends "package://github.com/jdx/hk/releases/download/v2.1.0/hk@2.1.0#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.1.0/hk@2.1.0#/Builtins.pkl"
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
 import "hk-vendored.pkl" as vendored
 
 // Overlay patches are byte-exact: a context line is " " plus the original line,
