@@ -79,6 +79,25 @@ Use Cocogitto (`cog`) as the release manager in GitHub Actions. It checks Conven
 
 Read [references/release.md](references/release.md) for `cog.toml`, the Cargo version hooks, and the workflow files.
 
+## Toolkit
+
+Let a tool decide everything a tool can decide. Each row points to the section or reference with the setup.
+
+| Question                                          | Tool                                                                                                                                               |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Is the code formatted and lint-clean?             | `cargo fmt`, `cargo clippy` ([clippy.md](references/clippy.md))                                                                                    |
+| Do the tests pass, quickly and in isolation?      | `cargo-nextest` ([verification.md](references/verification.md))                                                                                    |
+| Is the `unsafe`, FFI, or concurrent code sound?   | Miri, sanitizers, `cargo careful`, Loom ([verification.md](references/verification.md))                                                            |
+| Does a property hold for all inputs?              | proptest, `bolero`, fuzzing, Kani ([verification.md](references/verification.md))                                                                  |
+| Do the tests catch real bugs?                     | `cargo-mutants`, `cargo llvm-cov` ([verification.md](references/verification.md))                                                                  |
+| Did the public API break semver?                  | `cargo-semver-checks`, `cargo public-api` ([api-design.md](references/api-design.md))                                                              |
+| Is it faster, and where is the time spent?        | Criterion, gungraun, `samply`, `perf`, `dhat` ([performance.md](references/performance.md))                                                        |
+| Are the dependencies safe to ship?                | `cargo deny`, `cargo-vet`, `cargo auditable`, `zizmor` ([dependencies.md](references/dependencies.md))                                             |
+| Why do builds repeat, and where did `target/` go? | mr boxington (`mbx`): [introduction post](https://jdx.dev/posts/2026-09-05-introducing-mr-boxington/), [build-cache.md](references/build-cache.md) |
+| Which cache fits this CI job?                     | `mbx`, `Swatinem/rust-cache`, sccache ([ci-cache.md](references/ci-cache.md))                                                                      |
+| What is the next version and changelog?           | Cocogitto (`cog`), `cargo set-version` ([release.md](references/release.md))                                                                       |
+| What makes the binary large?                      | `cargo bloat`, `cargo llvm-lines`, `cargo-unused-features` ([techniques.md](references/techniques.md))                                             |
+
 ## Binary size
 
 1. Establish the target: native executable, Wasm module, embedded binary, or container image. Ask for size constraints only if they affect tradeoffs such as panic behavior, portability, or nightly-only features.
