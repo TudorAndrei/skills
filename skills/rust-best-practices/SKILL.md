@@ -67,9 +67,9 @@ Ship binaries built with `cargo auditable`, gate on `cargo deny`, vet with `carg
 
 ## Shared build cache
 
-Use mr boxington (`mbx`) when builds repeat across projects, git worktrees, or CI. It wraps `rustc`, needs no daemon, and works with standard Cargo commands. Install it with mise, confirm with `mbx doctor`, and check reuse with `mbx explain --last`.
+Use mr boxington (`mbx`) when builds repeat across projects, git worktrees, or CI, or when `target/` directories fill the disk. It wraps the compiler calls that Cargo plans, needs no daemon, prunes old targets, schedules parallel builds by memory, and works with standard Cargo commands. Install it with mise, confirm with `mbx doctor`, and check reuse with `mbx explain --last`.
 
-Read [references/build-cache.md](references/build-cache.md) for install, verification, storage, and the GitHub Actions setup.
+Read [references/build-cache.md](references/build-cache.md) for install, verification, commands, storage settings, parallel builds, limitations, and the GitHub Actions setup.
 
 If the project cannot use mbx in CI, use `Swatinem/rust-cache@v2` or `mozilla-actions/sccache-action`. Use only one cache layer per job, and save the cache only from the default branch. Read [references/ci-cache.md](references/ci-cache.md) to choose between them, for the workflow files, and for GitHub cache limits.
 
