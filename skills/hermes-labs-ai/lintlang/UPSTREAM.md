@@ -9,5 +9,5 @@ change `skills/sources.json` upstream and run `mise run update lintlang`.
 - Homepage: https://github.com/hermes-labs-ai/lintlang
 - Upstream path: `skills/lintlang`
 - Tracked ref: `main`
-- Resolved commit: `5e5fefbce78337a3b38e5de9f7ecb403027e7d3f`
+- Resolved commit: `da32e8ba8fbc2c1530be30158f477a4f48324cc9`
 - License: Apache-2.0 (see `LICENSE.upstream`)
